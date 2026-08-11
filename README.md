@@ -3,7 +3,7 @@
 [![Backend Tests](https://github.com/PRITIK03/Infra-Mind/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/PRITIK03/Infra-Mind/actions/workflows/backend-tests.yml)
 [![Frontend Tests](https://github.com/PRITIK03/Infra-Mind/actions/workflows/frontend-tests.yml/badge.svg)](https://github.com/PRITIK03/Infra-Mind/actions/workflows/frontend-tests.yml)
 
-InfraMind sizes AWS infrastructure from workload details, a public GitHub repository, or both. It recommends compute, database, and cache resources using live catalog data and exports a Terraform starting point.
+InfraMind sizes AWS infrastructure from workload details, a [public GitHub repository](#analyze-a-github-repository), or both. It recommends compute, database, and cache resources using live catalog data and exports a [Terraform starting point](#using-the-terraform-export).
 
 <p align="center">
   <img src="docs/images/readme/landing.png" alt="InfraMind advisor with a flash-sale workload, its AWS architecture preview, and sample catalog counts" width="1100">

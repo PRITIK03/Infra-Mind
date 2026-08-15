@@ -20,7 +20,7 @@ aws-advisor-ui/         ← Next.js frontend (chat UI + results dashboard)
 
 ## Explore the workload examples
 
-Choose a workload beneath the description field to fill in a sample and see its architecture. Use the selector above the diagram to compare the web shop, SaaS API, nightly batch job, and GPU inference examples while keeping your draft. **Run analysis** starts a recommendation for your inputs.
+Choose a workload beneath the description field to fill in a sample and see its architecture. Use the selector above the diagram to compare the web shop, SaaS API, nightly batch job, and GPU inference examples while keeping your draft. Select **Run analysis** or press **Ctrl+Enter** (**Cmd+Enter** on macOS) in **Workload details** to start.
 
 <table>
   <tr>

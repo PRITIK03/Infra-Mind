@@ -105,9 +105,12 @@ cd aws-instance-advisor
 # Create and activate a virtual environment
 python -m venv .venv
 
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
+# Activate the environment in your shell
+# PowerShell on Windows
+.\.venv\Scripts\Activate.ps1
+# Command Prompt on Windows
+.venv\Scripts\activate.bat
+# Bash or Zsh on macOS and Linux
 source .venv/bin/activate
 
 # Install dependencies

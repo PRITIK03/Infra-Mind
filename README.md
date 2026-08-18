@@ -133,7 +133,7 @@ Open `.env` and set:
 | `LLM_REASONING_MAX_TOKENS` | No | Subset of `LLM_MAX_TOKENS` reserved for the model's internal reasoning; mapped onto OpenRouter `reasoning.effort` (default `2048`) |
 | `LLM_FALLBACK_MODELS` | No | Optional comma-separated list of OpenRouter model slugs to try server-side when `MODEL_NAME` is rate-limited or unavailable. Additive to `API_KEY_2` failover. |
 | `API_KEY_2` | No | Second OpenRouter key for automatic rate-limit failover |
-| `CORS_ALLOWED_ORIGIN` | No | Frontend origin for cross-origin browser calls. The backend starts without it (cross-origin requests are then rejected), but the web UI needs it — use `http://localhost:3000` locally and the real Vercel domain in production |
+| `CORS_ALLOWED_ORIGIN` | No | Required for cross-origin browser requests. Use `http://localhost:3000` for the local web UI or the deployed frontend origin in production. |
 | `PORT` | No | FastAPI port (default `8000`) |
 | `DATABASE_URL` | No | Optional SQLite/Postgres URL enabling run-history persistence via `GET /api/runs`. Without it, jobs are process-local and lost on restart. |
 | `RATE_LIMIT_MAX_REQUESTS` | No | Recommendation requests allowed per client IP per window (default `5`) |

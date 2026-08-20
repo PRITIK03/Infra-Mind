@@ -160,9 +160,7 @@ From `aws-instance-advisor/`:
 uvicorn app.api.main:app --reload --port 8000
 ```
 
-⚠️ The ASGI application is `app.api.main:app` — never `app.main:app`.
-`app.main` is the terminal CLI entrypoint; running `uvicorn app.main:app`
-starts a server that silently returns 404 for every route.
+Uvicorn loads the FastAPI application from `app.api.main:app`. For the [terminal workflow](#cli-mode-no-frontend-needed), run `python -m app.main`.
 
 The API will be available at `http://localhost:8000`. Verify with:
 

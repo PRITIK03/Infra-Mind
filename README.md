@@ -170,7 +170,7 @@ curl http://localhost:8000/api/health
 
 ### 4. Set up the frontend
 
-From the repository root:
+Leave the API running and open a second terminal at the repository root.
 
 ```bash
 cd aws-advisor-ui

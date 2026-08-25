@@ -206,13 +206,15 @@ python -m app.main
 
 ## Running tests
 
+Start at the repository root with the backend virtual environment active.
+
 ```bash
 # Backend
 cd aws-instance-advisor
-pytest -v
+python -m pytest tests/ -v
 
 # Frontend
-cd aws-advisor-ui
+cd ../aws-advisor-ui
 npm test            # runs Vitest
 ```
 

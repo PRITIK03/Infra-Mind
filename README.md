@@ -346,7 +346,8 @@ In Vercel, set **Root Directory** to `aws-advisor-ui` and configure:
 │   ├── package.json
 │   └── .env.example
 │
-├── result_dump.json           # Saved agent result for screenshot / regression testing
+├── docs/                      # Deployment guidance and screenshots
+├── ARCHITECTURE.md            # Agent workflow and design decisions
 └── README.md                  # this file
 ```
 

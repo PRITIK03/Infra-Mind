@@ -11,7 +11,7 @@ aws-instance-advisor/   ← this directory (FastAPI + LangGraph agent)
 aws-advisor-ui/         ← sibling Next.js frontend
 ```
 
-Do not nest or recreate a second frontend under this backend directory.
+Do not nest or recreate a second frontend under this backend directory..
 
 ---
 

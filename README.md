@@ -3,11 +3,11 @@
 [![Backend Tests](https://github.com/PRITIK03/Infra-Mind/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/PRITIK03/Infra-Mind/actions/workflows/backend-tests.yml)
 [![Frontend Tests](https://github.com/PRITIK03/Infra-Mind/actions/workflows/frontend-tests.yml/badge.svg)](https://github.com/PRITIK03/Infra-Mind/actions/workflows/frontend-tests.yml)
 
-<p align="center">
-  <img src="docs/images/readme/landing.png" alt="InfraMind workload intake screen" width="900">
-</p>
-
 InfraMind sizes AWS infrastructure from workload details, a public GitHub repository, or both. It recommends compute, database, and cache resources using live catalog data and exports a Terraform starting point.
+
+<p align="center">
+  <img src="docs/images/readme/landing.png" alt="InfraMind advisor with a flash-sale workload, its AWS architecture preview, and sample catalog counts" width="1100">
+</p>
 
 Each new result includes a deployment handoff listing the generated resources and remaining work before applying infrastructure or serving traffic. It is useful for an initial architecture review and an engineering handoff. It does not deploy the application or certify its capacity or security. See [demo and release requirements](docs/DEPLOYMENT_READINESS.md).
 
@@ -17,6 +17,32 @@ This repository is a monorepo with two projects:
 aws-instance-advisor/   ← Python backend (FastAPI + LangGraph agent)
 aws-advisor-ui/         ← Next.js frontend (chat UI + results dashboard)
 ```
+
+## Explore the workload examples
+
+Choose a workload beneath the description field to fill in a sample and see its architecture. Use the selector above the diagram to compare the web shop, SaaS API, nightly batch job, and GPU inference examples while keeping your draft. **Run analysis** starts a recommendation for your inputs.
+
+<table>
+  <tr>
+    <th scope="col">Steady SaaS API</th>
+    <th scope="col">Nightly batch job</th>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/saas-api.png" alt="EC2 API with RDS and an optional ECS on Fargate sizing comparison for a repository with a Dockerfile"></td>
+    <td width="50%"><img src="docs/images/readme/batch-job.png" alt="A single EC2 worker processes the example’s 10 GB CSV input at 02:00"></td>
+  </tr>
+</table>
+
+<details>
+  <summary>GPU inference, tablet, and phone previews</summary>
+  <p><img src="docs/images/readme/inference.png" alt="A GPU-backed EC2 worker returns image classifications for the example inference API" width="560"></p>
+  <p>
+    <img src="docs/images/readme/tablet-intake.png" alt="InfraMind intake and architecture selector on a tablet" width="420">
+    <img src="docs/images/readme/mobile-intake.png" alt="The workload form and Run analysis button on a phone" width="270">
+  </p>
+</details>
+
+The images show built-in example workloads. Catalog counts in the screenshots use a local data fixture.
 
 ## From a question to an infrastructure handoff
 

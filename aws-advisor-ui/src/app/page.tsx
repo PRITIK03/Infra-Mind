@@ -35,36 +35,15 @@ import { BackendStatus } from "@/components/BackendStatus";
 import { CommandPalette } from "@/components/CommandPalette";
 import { RepositoryAnalysis, repositoryFailureMessage } from "@/components/RepositoryAnalysis";
 import { getRuns } from "@/lib/api";
-
-// ── Example prompts drawn from the validated test scenarios ─────────────────
-const EXAMPLES = [
-  {
-    label: "flash-sale e-commerce",
-    prompt:
-      "Flash-sale e-commerce site. We expect 50 000 registered users and up to 2 000 concurrent shoppers during sale windows. Traffic is very bursty. We need a database and probably a cache layer.",
-  },
-  {
-    label: "steady SaaS API",
-    prompt:
-      "B2B SaaS REST API with about 500 registered customers. Traffic is steady, roughly 80 req/s at peak. Needs a relational database, no GPU.",
-  },
-  {
-    label: "nightly batch processor",
-    prompt:
-      "Nightly CSV batch job that processes 10 GB of transaction data. Runs once at 2 AM, single concurrent job, no real-time users. No persistent database needed.",
-  },
-  {
-    label: "ML inference service",
-    prompt:
-      "Real-time ML inference endpoint for image classification. About 200 req/s, low latency required, GPU acceleration needed. No database.",
-  },
-] as const;
+import { ArchitecturePreview } from "@/components/HeroArchitecture";
+import { LiveStatsReadout } from "@/components/LiveStatsReadout";
+import { WORKLOAD_EXAMPLES, type WorkloadPattern } from "@/lib/workloadExamples";
 
 // ── Wordmark ─────────────────────────────────────────────────────────────────
 function Wordmark() {
   return (
     <div className="flex items-baseline gap-2">
-      <span className="font-mono text-sm font-medium text-amber tracking-tight">
+      <span className="advisor-wordmark font-mono text-sm font-medium text-amber tracking-tight">
         InfraMind
       </span>
     </div>
@@ -75,6 +54,7 @@ function Wordmark() {
 interface InputPanelProps {
   draft: { workload: string; githubUrl: string; compare: boolean };
   onChange: (draft: InputPanelProps["draft"]) => void;
+  onExample: (pattern: WorkloadPattern) => void;
   onSubmit: () => void;
   disabled: boolean;
   repositoryError?: string;
@@ -84,7 +64,7 @@ interface InputPanelProps {
 const EMPTY_DRAFT = { workload: "", githubUrl: "", compare: false };
 const FIELD_CLASS = "w-full rounded-lg border border-ink/40 bg-ink/[0.03] px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-50";
 
-function InputPanel({ draft, onChange, onSubmit, disabled, repositoryError, error }: InputPanelProps) {
+function InputPanel({ draft, onChange, onExample, onSubmit, disabled, repositoryError, error }: InputPanelProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const repositoryRef = useRef<HTMLInputElement>(null);
   const canRun = Boolean(draft.workload.trim() || draft.githubUrl.trim()) && !disabled;
@@ -143,17 +123,19 @@ function InputPanel({ draft, onChange, onSubmit, disabled, repositoryError, erro
           rows={4}
           className={`${FIELD_CLASS} block min-h-28 resize-y`}
         />
-        <div className="mt-2 flex flex-wrap gap-x-2" aria-label="Example workloads">
-          {EXAMPLES.map((example) => (
+        <div className="landing-examples" role="group" aria-label="Example workloads">
+          {WORKLOAD_EXAMPLES.map((example) => (
             <button
               key={example.label}
               type="button"
               onClick={() => {
                 onChange({ ...draft, workload: example.prompt });
+                onExample(example.id);
                 textareaRef.current?.focus();
               }}
               disabled={disabled}
-              className="min-h-11 rounded-md px-2 text-sm text-ink/75 hover:bg-ink/[0.06] hover:text-ink disabled:opacity-50"
+              className="landing-example"
+              data-selected={draft.workload === example.prompt}
             >
               {example.label}
             </button>
@@ -189,6 +171,7 @@ export default function Home() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [recentRun, setRecentRun] = useState<RunRecord | null>(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [previewPattern, setPreviewPattern] = useState<WorkloadPattern>("shop");
   const {
     status,
     currentStage,
@@ -240,6 +223,7 @@ export default function Home() {
   const instanceCandidates = jobResponse?.result?.instance_candidates;
   const newAnalysis = () => {
     setDraft(EMPTY_DRAFT);
+    setPreviewPattern("shop");
     reset();
   };
   const resultCost = sdr?.estimated_cost;
@@ -265,7 +249,8 @@ export default function Home() {
     : null;
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className={`min-h-dvh flex flex-col${showLanding ? " landing-page" : ""}`}>
+      {showLanding && <div className="landing-blueprint" aria-hidden="true" />}
       {/* ── Top bar (content capped to match main width on wide screens) ── */}
       <header className="border-b border-border-subtle shrink-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
@@ -315,39 +300,51 @@ export default function Home() {
 
         {/* ── Landing / input ── */}
         {showLanding && (
-          <section className="animate-fade-in max-w-3xl w-full mx-auto">
-            <div className="mb-8">
-              <h1 className="font-sans text-3xl font-medium text-ink tracking-tight">
-                Plan your AWS infrastructure
-              </h1>
-            </div>
-            <InputPanel
-              draft={draft}
-              onChange={(nextDraft) => {
-                setDraft(nextDraft);
-                if (status === "error") reset();
-              }}
-              onSubmit={() => {
-                const githubUrl = draft.githubUrl.trim();
-                if (githubUrl) void submit(draft.workload.trim(), draft.compare, githubUrl);
-                else void submit(draft.workload.trim(), draft.compare);
-              }}
-              disabled={isActive}
-              repositoryError={repositoryError}
-              error={canEditFailedRun && !repositoryError ? error ?? undefined : undefined}
-            />
-            {recentRun && recentSnapshot && (
-              <div className="mt-8 border-l-2 border-amber/30 pl-3" aria-label="Recent activity">
-                <p className="mt-1 font-mono text-xs text-ink-muted">
-                  Last run: {recentSnapshot.compute_instance ?? "compute unavailable"}
-                  {recentSnapshot.database_engine ? ` + ${recentSnapshot.database_engine}` : ""}
-                  {recentCost != null ? ` — $${Math.round(recentCost).toLocaleString("en-US")}/mo` : ""}
-                  {recentAge != null ? ` — ${recentAge} min ago` : ""}
-                  {" "}
-                  <Link href="/history" className="text-amber hover:underline">view history</Link>
-                </p>
+          <section className="landing-content w-full">
+            <div className="landing-columns">
+              <div className="min-w-0">
+                <div className="landing-intro">
+                  <h1 className="font-sans font-medium text-ink tracking-tight">
+                    Plan your <span className="landing-title-accent">AWS</span>{" "}
+                    <span className="landing-title-line">infrastructure</span>
+                  </h1>
+                  <p className="mt-4 text-base leading-relaxed text-ink-muted">
+                    Describe your workload, link a public GitHub repository, or use
+                    both. Review AWS sizing, estimated costs, and Terraform.
+                  </p>
+                </div>
+                <InputPanel
+                  draft={draft}
+                  onExample={setPreviewPattern}
+                  onChange={(nextDraft) => {
+                    setDraft(nextDraft);
+                    if (status === "error") reset();
+                  }}
+                  onSubmit={() => {
+                    const githubUrl = draft.githubUrl.trim();
+                    if (githubUrl) void submit(draft.workload.trim(), draft.compare, githubUrl);
+                    else void submit(draft.workload.trim(), draft.compare);
+                  }}
+                  disabled={isActive}
+                  repositoryError={repositoryError}
+                  error={canEditFailedRun && !repositoryError ? error ?? undefined : undefined}
+                />
+                {recentRun && recentSnapshot && (
+                  <div className="mt-8 border-l-2 border-amber/30 pl-3" aria-label="Recent activity">
+                    <p className="mt-1 font-mono text-xs text-ink-muted">
+                      Last run: {recentSnapshot.compute_instance ?? "compute unavailable"}
+                      {recentSnapshot.database_engine ? ` + ${recentSnapshot.database_engine}` : ""}
+                      {recentCost != null ? ` — $${Math.round(recentCost).toLocaleString("en-US")}/mo` : ""}
+                      {recentAge != null ? ` — ${recentAge} min ago` : ""}
+                      {" "}
+                      <Link href="/history" className="text-amber hover:underline">view history</Link>
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
+              <ArchitecturePreview pattern={previewPattern} onChange={setPreviewPattern} />
+            </div>
+            <LiveStatsReadout />
           </section>
         )}
 
@@ -540,6 +537,11 @@ export default function Home() {
           AI-generated infrastructure — review every{" "}
           <code className="text-ink-dim">terraform plan</code> before applying
         </p>
+        {showLanding && (
+          <p className="mt-2 text-center text-xs leading-relaxed text-ink-muted">
+            AWS and the AWS architecture icons are trademarks of Amazon.com, Inc. or its affiliates. InfraMind is an independent project and is not affiliated with or endorsed by AWS.
+          </p>
+        )}
       </footer>
     </div>
   );

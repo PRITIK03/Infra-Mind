@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeAll, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import type { AxeResults } from "axe-core";
 import LandingPage from "@/app/page";
@@ -109,6 +109,10 @@ afterEach(() => {
 describe("accessibility (axe-core)", () => {
   it("landing page has no violations", async () => {
     const { container } = render(<LandingPage />);
+    const hero = screen.getByRole("img", { name: /Example architecture: Users/ });
+    expect(hero).toHaveAccessibleName(/generated Terraform in main.tf/);
+    expect(hero.querySelectorAll('img[alt=""]')).toHaveLength(6);
+    expect(container.querySelector(".landing-blueprint")).toHaveAttribute("aria-hidden", "true");
     const results = await axe(container);
     assertNoViolations(results);
   });

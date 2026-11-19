@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { getStats } from "@/lib/api";
 
 interface Stats {
@@ -9,9 +10,11 @@ interface Stats {
   cache: number;
 }
 
-function fmt(n: number): string {
-  return n.toLocaleString("en-US");
-}
+const SERVICES = [
+  { key: "ec2", label: "EC2 instance types", icon: "amazon-ec2" },
+  { key: "rds", label: "RDS instance types", icon: "amazon-rds" },
+  { key: "cache", label: "Cache node types", icon: "amazon-elasticache" },
+] as const;
 
 export function LiveStatsReadout() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -25,28 +28,28 @@ export function LiveStatsReadout() {
     return () => { cancelled = true; };
   }, []);
 
-  if (loading) {
-    // Skeleton bar matching the final line's shape (single mono text line).
-    // animate-pulse is disabled under prefers-reduced-motion (globals.css),
-    // leaving a static placeholder bar.
-    return (
-      <span
-        className="inline-block h-3 w-72 max-w-full bg-white/[0.07] animate-pulse"
-        role="status"
-        aria-label="loading instance data"
-      />
-    );
-  }
-
-  if (!stats) return null;
-
   return (
-    <span className="font-mono text-xs text-ink-dim">
-      <span className="text-ink-muted">{fmt(stats.ec2)}</span> EC2
-      {" · "}
-      <span className="text-ink-muted">{fmt(stats.rds)}</span> RDS
-      {" · "}
-      <span className="text-ink-muted">{fmt(stats.cache)}</span> cache types tracked live
-    </span>
+    <section className="landing-catalog" aria-labelledby="catalog-title">
+      <div className="landing-catalog-heading">
+        <h2 id="catalog-title">AWS instance catalog</h2>
+        <Link href="/how-it-works">How sizing works <span aria-hidden="true">↗</span></Link>
+      </div>
+      <dl aria-busy={loading} aria-label="Catalog counts">
+        {SERVICES.map(({ key, label, icon }) => (
+          <div key={key}>
+            <dt>
+              <img src={`/aws-icons/${icon}.svg`} alt="" width="48" height="48" />
+              <span>{label}</span>
+            </dt>
+            <dd>
+              {stats ? stats[key].toLocaleString("en-US") : (
+                <><span aria-hidden="true">—</span><span className="sr-only">{loading ? "Loading" : "Unavailable"}</span></>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {!loading && !stats && <p className="landing-catalog-unavailable" role="status">Catalog counts are currently unavailable.</p>}
+    </section>
   );
 }
